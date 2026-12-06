@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB 7 – KIỂM THỬ BẢO MẬT MẠNG KHÔNG DÂY (WIFI & BLUETOOTH)</title>
+<style>
+  :root {
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --navy: #0f294a;
+    --blue-primary: #1d4ed8;
+    --blue-light: #e0f2fe;
+    --border-color: #cbd5e1;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --orange: #d97706;
+    --orange-bg: #fef3c7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+  }
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-dark);
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 4px solid var(--blue-primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    z-index: 10;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 12px; }
+
+  .accent-bar { width: 6px; height: 32px; background: #38bdf8; border-radius: 3px; }
+
+  header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+
+  .sub-meta { font-size: 11.5px; color: #93c5fd; margin-top: 2px; }
+
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
+  .badge-sim {
+    background: #fef08a;
+    color: #854d0e;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #eab308;
+    letter-spacing: 0.5px;
+  }
+
+  .timer-box {
+    background: rgba(255,255,255,0.12);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: 'Consolas', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+
+  .ctrl-btn {
+    background: #2563eb;
+    color: #fff;
+    border: 1px solid #60a5fa;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ctrl-btn:hover { background: #1d4ed8; }
+  .ctrl-btn.paused { background: #d97706; border-color: #fbbf24; }
+  .ctrl-btn.muted { background: #475569; border-color: #94a3b8; }
+
+  .scene-bar {
+    background: #ffffff;
+    padding: 9px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .scene-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scene-pill {
+    background: var(--blue-primary);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12.5px;
+  }
+
+  .scene-desc { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+  main {
+    flex: 1;
+    padding: 16px 24px;
+    display: grid;
+    grid-template-columns: 1.18fr 0.64fr 1.18fr;
+    gap: 16px;
+    position: relative;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 41, 74, 0.05);
+  }
+
+  .panel.active-focus {
+    border-color: var(--blue-primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+
+  .panel-header {
+    background: #f8fafc;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--navy);
+  }
+
+  .window-dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+  .dot.r { background: #f87171; }
+  .dot.y { background: #fbbf24; }
+  .dot.g { background: #4ade80; }
+
+  .panel-body {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .center-flow {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    padding: 8px;
+  }
+
+  .node-box {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    padding: 11px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .node-box.highlight {
+    border-color: var(--blue-primary);
+    background: var(--blue-light);
+    transform: scale(1.03);
+  }
+
+  .node-box.danger {
+    border-color: var(--red);
+    background: var(--red-bg);
+  }
+
+  .node-title { font-weight: 700; font-size: 13.5px; color: var(--navy); }
+  .node-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+  .arrow-track {
+    width: 100%;
+    height: 32px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arrow-line {
+    width: 86%;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--blue-primary) 0, var(--blue-primary) 8px, transparent 8px, transparent 14px);
+    animation: flowDash 0.8s linear infinite;
+  }
+
+  .arrow-line.reverse {
+    background: repeating-linear-gradient(90deg, var(--green) 0, var(--green) 8px, transparent 8px, transparent 14px);
+    animation: flowDashRev 0.8s linear infinite;
+  }
+
+  .arrow-line.attack {
+    background: repeating-linear-gradient(90deg, var(--red) 0, var(--red) 8px, transparent 8px, transparent 14px);
+    animation: flowDash 0.6s linear infinite;
+  }
+
+  body.is-paused .arrow-line,
+  body.is-paused .kali-cursor { animation-play-state: paused !important; }
+
+  @keyframes flowDash { from { background-position: 0 0; } to { background-position: 28px 0; } }
+  @keyframes flowDashRev { from { background-position: 28px 0; } to { background-position: 0 0; } }
+
+  .packet-label {
+    position: absolute;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    white-space: nowrap;
+  }
+
+  .kali-window {
+    background: #1a1e26;
+    border-radius: 8px;
+    border: 1px solid #333946;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    font-family: 'Fira Code', 'Consolas', monospace;
+  }
+
+  .kali-titlebar {
+    background: #272c36;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #14171d;
+    color: #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .kali-icon {
+    width: 15px;
+    height: 15px;
+    background: #38bdf8;
+    color: #0f172a;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 10px;
+  }
+
+  .kali-screen {
+    position: relative;
+    flex: 1;
+    background: #1a1e26;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .kali-watermark {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: rgba(255, 255, 255, 0.04);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .k-top { color: #93c5fd; font-size: 11.5px; }
+  .k-user { color: #38bdf8; font-weight: 700; }
+  .k-path { color: #60a5fa; font-weight: 700; }
+  .k-bot { color: #93c5fd; font-weight: 700; }
+  .k-cmd { color: #4ade80; font-weight: 600; }
+  .k-out { color: #cbd5e1; font-size: 12px; }
+  .k-hi { color: #facc15; font-weight: 700; }
+  .k-err { color: #f87171; font-weight: 700; }
+
+  .kali-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 13px;
+    background: #cbd5e1;
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blinkCursor 0.85s steps(2) infinite;
+  }
+
+  @keyframes blinkCursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+  th { background: #e2e8f0; color: var(--navy); text-align: left; padding: 7px 9px; font-weight: 700; }
+
+  td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; }
+
+  tr.row-anim { animation: slideFade 0.4s ease forwards; }
+
+  @keyframes slideFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .status { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .st-ok { background: var(--green-bg); color: var(--green); }
+  .st-warn { background: var(--orange-bg); color: var(--orange); }
+  .st-risk { background: var(--red-bg); color: var(--red); }
+
+  .icon-card {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 12.5px;
+    animation: slideFade 0.4s ease forwards;
+  }
+
+  .wireshark-box {
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: 'Consolas', monospace;
+    font-size: 11.5px;
+    background: #fff;
+  }
+
+  .ws-filter { background: #dcfce7; border-bottom: 1px solid #86efac; padding: 6px 10px; font-weight: 700; color: #166534; display: flex; justify-content: space-between; }
+
+  .ws-row {
+    padding: 6px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: 0.5fr 1.2fr 1.2fr 0.7fr 1.5fr;
+    gap: 6px;
+    background: #fefce8;
+  }
+
+  footer {
+    background: #ffffff;
+    border-top: 1px solid var(--border-color);
+    padding: 9px 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .narration-box {
+    background: var(--navy);
+    color: #f8fafc;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    text-align: center;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .voice-wave {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+    flex-shrink: 0;
+  }
+
+  .voice-wave.speaking {
+    background: #4ade80;
+    box-shadow: 0 0 12px #4ade80;
+    animation: pulseWave 0.7s infinite alternate;
+  }
+
+  @keyframes pulseWave { from { transform: scale(0.9); } to { transform: scale(1.35); } }
+
+  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; cursor: pointer; }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue-primary), #0ea5e9);
+    transition: width 0.25s linear;
+  }
+
+  .summary-banner {
+    background: var(--green-bg);
+    border: 2px solid var(--green);
+    color: #14532d;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 14.5px;
+    margin-top: auto;
+  }
+
+  #startOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 41, 74, 0.94);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    gap: 16px;
+    text-align: center;
+    padding: 24px;
+  }
+
+  #startBtn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 15px 34px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    transition: transform 0.2s;
+  }
+
+  #startBtn:hover { transform: scale(1.04); background: #1d4ed8; }
+
+  .voice-select-box {
+    background: rgba(255,255,255,0.1);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  select {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid #475569;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12.5px;
+  }
+
+  /* Hộp chọn giọng đọc trực tiếp trên header */
+  #voiceSelectLive {
+    background: rgba(255,255,255,0.10);
+    color: #e0f2fe;
+    border: 1px solid #60a5fa;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    max-width: 230px;
+  }
+  #voiceSelectLive:hover { background: rgba(255,255,255,0.18); }
+  #voiceSelectLive:focus { outline: 2px solid #38bdf8; }
+</style>
+</head>
+<body>
+
+<div id="startOverlay">
+  <h1 style="font-size: 26px; max-width: 860px;">BÀI LAB 7: KIỂM THỬ BẢO MẬT MẠNG KHÔNG DÂY (WIFI & BLUETOOTH)</h1>
+  <p style="color: #cbd5e1; max-width: 700px; line-height: 1.6; font-size: 14.5px;">Mô phỏng trực quan quy trình kiểm thử bảo mật Wi-Fi trên Kali Linux: dựng điểm phát WPA2-PSK, bắt gói tin 4-Way Handshake, bẻ khóa từ điển, dựng trạm giả mạo Evil Twin và đề xuất giải pháp gia cố hạ tầng mạng không dây.</p>
+  <div class="voice-select-box">
+    <span>🎙️ Giọng thuyết minh:</span>
+    <select id="voiceSelect"><option value="auto">🇻🇳 Tự động (Giọng nam Cốc Cốc / Dự phòng Online)</option></select>
+    <button type="button" id="testVoiceBtn" style="background:#0ea5e9;color:#0f172a;border:none;padding:5px 12px;border-radius:4px;font-weight:700;cursor:pointer;">🔊 Nghe thử</button>
+  </div>
+  <div id="voiceStatusHint" style="font-size:12px;color:#93c5fd;">Bấm "Nghe thử" hoặc "Bắt đầu phát mô phỏng" để kích hoạt âm thanh trên Cốc Cốc.</div>
+  <button id="startBtn">▶ BẮT ĐẦU PHÁT MÔ PHỎNG (120 GIÂY)</button>
+</div>
+
+<header>
+  <div class="header-left">
+    <span class="accent-bar"></span>
+    <div>
+      <h1>LAB 7: KIỂM THỬ BẢO MẬT MẠNG KHÔNG DÂY</h1>
+      <div class="sub-meta">WiFi & Bluetooth Penetration Testing • Kali Linux</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-sim">LAB 7: KIỂM THỬ BẢO MẬT MẠNG KHÔNG DÂY (WIFI & BLUETOOTH)-HACKER TOP1 VN</span>
+    <select id="voiceSelectLive" title="Đổi giọng đọc ngay trong khi video đang phát"></select>
+    <button class="ctrl-btn" id="voiceToggleBtn" title="Bật/tắt giọng thuyết minh">🔊 Đang bật giọng đọc</button>
+    <button class="ctrl-btn" id="pauseBtn" title="Phím tắt: Space">⏸ Tạm dừng</button>
+    <div class="timer-box" id="timerDisplay">00:00 / 02:00</div>
+  </div>
+</header>
+
+<div class="scene-bar">
+  <div class="scene-title">
+    <span class="scene-pill" id="sceneTag" style="display:none;"></span>
+    <span id="sceneHeading">MỤC TIÊU BÀI THỰC HÀNH LAB 7</span>
+  </div>
+</div>
+
+<main>
+  <div class="panel active-focus" id="leftPanel">
+    <div class="panel-header">
+      <span id="leftTitle">MÁY ẢO KALI LINUX (duong@duong:~/Downloads)</span>
+      <div class="window-dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    </div>
+    <div class="panel-body" id="leftBody"></div>
+  </div>
+
+  <div class="center-flow" id="centerFlow"></div>
+
+  <div class="panel" id="rightPanel">
+    <div class="panel-header">
+      <span id="rightTitle">PHÂN TÍCH KỸ THUẬT & KẾT QUẢ GIÁM SÁT</span>
+      <div class="window-dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    </div>
+    <div class="panel-body" id="rightBody"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="narration-box">
+    <span class="voice-wave" id="voiceWave"></span>
+    <span id="narrationText">Chuẩn bị khởi chạy mô phỏng Bài Lab 7: Kiểm thử bảo mật mạng không dây...</span>
+  </div>
+  <div class="progress-wrap" id="progressWrap" title="Nhấp vào thanh tiến trình để tua tới cảnh tương ứng">
+    <div class="progress-fill" id="progressBar"></div>
+  </div>
+</footer>
+
+<script>
+  const leftTitle = document.getElementById('leftTitle');
+  const leftBody = document.getElementById('leftBody');
+  const centerFlow = document.getElementById('centerFlow');
+  const rightTitle = document.getElementById('rightTitle');
+  const rightBody = document.getElementById('rightBody');
+  const sceneTag = document.getElementById('sceneTag');
+  const sceneHeading = document.getElementById('sceneHeading');
+  const narrationText = document.getElementById('narrationText');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const progressBar = document.getElementById('progressBar');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const voiceSelectLive = document.getElementById('voiceSelectLive');
+  const voiceWave = document.getElementById('voiceWave');
+  const voiceStatusHint = document.getElementById('voiceStatusHint');
+
+  let isPaused = false;
+  let isVoiceEnabled = true;
+  let activeTimers = [];
+  let elapsed = 0;
+  let currentSceneIdx = -1;
+  let intervalId = null;
+
+  let selectedVoice = null;
+  let isSpeakingNow = false;
+  let speechSessionId = 0;
+  let speakDelayTimer = null;
+  let fallbackWatchdog = null;
+  let activeAudio = null;
+
+  // Chuẩn hóa phát âm tiếng Anh sang ngữ âm tiếng Việt để duy nhất một người thuyết minh
+  // đọc trôi chảy và đúng phát âm mà không bị đổi sang giọng đọc khác.
+  const englishPhoneticRules = [
+    [/LabWifi@2026/gi, 'Láp Uai-phai a-còng hai không hai sáu'],
+    [/Lab_Target_AP/gi, 'Láp Ta-ghét Ây-Pi'],
+    [/wordlist\.txt/gi, 'uốt-lít chấm tê-ích-tê'],
+    [/capture-01\.cap/gi, 'cáp-chơ không một chấm cáp'],
+    [/ap\.conf/gi, 'ây-pi chấm con-phích'],
+    [/mac80211_hwsim/gi, 'mắc tám không hai một một hát-vê-sim'],
+    [/wpa_supplicant/gi, 'vê-pê-a sắp-li-cần'],
+    [/PBKDF2-HMAC-SHA1/gi, 'Pê-Bê-Ca-Đi-Ép hai Hát-Mắc Ét-Hát-A một'],
+    [/WPA2-PSK/gi, 'Vê-pê-a hai Pê-Ét-Ca'],
+    [/WIDS\/WIPS/gi, 'Vít và Guýp'],
+    [/802\.1X/gi, 'tám không hai chấm một ích'],
+    [/Deauth Flood/gi, 'Đi-ót Phlắt'],
+    [/Evil Twin/gi, 'I-vồ Tuyn'],
+    [/Rogue AP/gi, 'Râu-gơ Ây-Pi'],
+    [/Kali Linux/gi, 'Ca-li Li-nắc'],
+    [/aircrack-ng/gi, 'e-crách en-gi'],
+    [/airmon-ng/gi, 'e-mon en-gi'],
+    [/airodump-ng/gi, 'e-đăm en-gi'],
+    [/airbase-ng/gi, 'e-bây en-gi'],
+    [/Wireshark/gi, 'Uai-sắc'],
+    [/Bluetooth/gi, 'Blu-tút'],
+    [/Wi-Fi/gi, 'Uai-phai'],
+    [/wlan2mon/gi, 'vê-lan hai mon'],
+    [/wlan0/gi, 'vê-lan không'],
+    [/wlan1/gi, 'vê-lan một'],
+    [/wlan2/gi, 'vê-lan hai'],
+    [/eth0/gi, 'e-tê-hát không'],
+    [/hostapd/gi, 'hót-ây-pi-đi'],
+    [/printf/gi, 'prin-ép'],
+    [/wordlist/gi, 'uốt-lít'],
+    [/Terminal/gi, 'Tơ-mi-nồ'],
+    [/Message/gi, 'Mét-xịt'],
+    [/KEY FOUND/gi, 'Ki Phao'],
+    [/Deauth/gi, 'Đi-ót'],
+    [/RADIUS/gi, 'Rây-đi-ớt'],
+    [/module/gi, 'mô-đun'],
+    [/Linux/gi, 'Li-nắc'],
+    [/card/gi, 'các'],
+    [/BSSID/gi, 'Bi-Ét-Ét-Ai-Đi'],
+    [/CCMP/gi, 'Xi-Xi-Em-Pi'],
+    [/eapol/gi, 'i-ây-pi-ô-eo'],
+    [/WPA3/gi, 'Vê-pê-a ba'],
+    [/VLAN/gi, 'Vê-lan'],
+    [/PMK/gi, 'Pê-Em-Ca'],
+    [/PTK/gi, 'Pê-Tê-Ca'],
+    [/MIC/gi, 'Em-Ai-Xi'],
+    [/SAE/gi, 'Ét-Ây-E'],
+    [/PMF/gi, 'Pê-Em-Ép'],
+    [/WPS/gi, 'Vê-Pê-Ét'],
+    [/PIN/gi, 'Pin'],
+    [/Lab/gi, 'Láp']
+  ];
+
+  function toVietnamesePhonetic(text) {
+    let spoken = text;
+    for (const [pattern, replacement] of englishPhoneticRules) {
+      spoken = spoken.replace(pattern, replacement);
+    }
+    return spoken;
+  }
+
+  function isVietnameseVoice(v) {
+    if (!v) return false;
+    const lang = (v.lang || '').toLowerCase().replace('_', '-');
+    const name = (v.name || '').toLowerCase();
+    return (
+      lang === 'vi' ||
+      lang.startsWith('vi-') ||
+      name.includes('vietnam') ||
+      name.includes('tiếng việt') ||
+      name.includes('namminh') ||
+      name.includes('hoaimy')
+    );
+  }
+
+  /**
+- Điền danh sách giọng đọc vào CẢ HAI hộp chọn (overlay + header)
+- để người dùng có thể đổi giọng bất cứ lúc nào.
+   */
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    const viVoices = voices.filter(isVietnameseVoice);
+
+    const maleKeys = ['namminh', 'nam', 'minh', 'male', 'man', 'an', 'huy'];
+    const preferred =
+      viVoices.find((v) => maleKeys.some((k) => v.name.toLowerCase().includes(k))) ||
+      viVoices[0] ||
+      null;
+
+    selectedVoice = preferred;
+
+    voiceSelect.innerHTML = '';
+    voiceSelectLive.innerHTML = '';
+
+    const addOptionToBoth = (value, text, isSelected) => {
+      [voiceSelect, voiceSelectLive].forEach((sel) => {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = text;
+        if (isSelected) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    };
+
+    if (viVoices.length > 0) {
+      viVoices.forEach((v) => {
+        const isSel = preferred && v.name === preferred.name;
+        addOptionToBoth(v.name, `🇻🇳 ${v.name} (${v.lang})`, isSel);
+      });
+    }
+
+    addOptionToBoth(
+      '__online_fallback__',
+      '🌐 Giọng đọc tiếng Việt trực tuyến (Dự phòng)',
+      viVoices.length === 0
+    );
+  }
+
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  /**
+- Hàm xử lý chung khi người dùng đổi giọng đọc (từ overlay HOẶC từ header).
+- - Cập nhật `selectedVoice`.
+- - Đồng bộ giá trị giữa hai hộp chọn.
+- - Nếu đang phát video → đọc lại phân cảnh hiện tại ngay bằng giọng mới.
+- - Nếu đang tạm dừng → chỉ ghi nhận, sẽ áp dụng khi bấm Tiếp tục.
+   */
+  function applyVoiceChange(newValue) {
+    if (newValue === '__online_fallback__') {
+      selectedVoice = null;
+    } else {
+      const voices = window.speechSynthesis.getVoices();
+      selectedVoice = voices.find((v) => v.name === newValue) || null;
+    }
+
+    // Đồng bộ hai hộp chọn
+    if (voiceSelect.value !== newValue) voiceSelect.value = newValue;
+    if (voiceSelectLive.value !== newValue) voiceSelectLive.value = newValue;
+
+    // Đang phát video + đang bật giọng → đọc lại phân cảnh hiện tại bằng giọng mới
+    if (currentSceneIdx >= 0 && isVoiceEnabled && !isPaused) {
+      speakText(scenes[currentSceneIdx].narration);
+    }
+  }
+
+  voiceSelect.addEventListener('change', () => applyVoiceChange(voiceSelect.value));
+  voiceSelectLive.addEventListener('change', () => applyVoiceChange(voiceSelectLive.value));
+
+  function splitIntoChunks(text) {
+    const rawParts = text.match(/[^.!?]+[.!?]*/g) || [text];
+    const chunks = [];
+    rawParts.forEach((part) => {
+      const trimmed = part.trim();
+      if (!trimmed) return;
+      if (trimmed.length <= 155) {
+        chunks.push(trimmed);
+      } else {
+        const subParts = trimmed.split(/,\s*/);
+        let buf = '';
+        subParts.forEach((sp) => {
+          if ((buf + ', ' + sp).length > 155 && buf) {
+            chunks.push(buf.trim());
+            buf = sp;
+          } else {
+            buf = buf ? buf + ', ' + sp : sp;
+          }
+        });
+        if (buf) chunks.push(buf.trim());
+      }
+    });
+    return chunks;
+  }
+
+  function stopSpeech() {
+    speechSessionId++;
+    clearTimeout(speakDelayTimer);
+    clearTimeout(fallbackWatchdog);
+    isSpeakingNow = false;
+    voiceWave.classList.remove('speaking');
+
+    if (activeAudio) {
+      try {
+        activeAudio.pause();
+        activeAudio.src = '';
+      } catch (e) {}
+      activeAudio = null;
+    }
+
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+  }
+
+  function playOnlineFallback(chunks, idx, sessionId) {
+    if (sessionId !== speechSessionId || !isVoiceEnabled || isPaused) return;
+    if (idx >= chunks.length) {
+      isSpeakingNow = false;
+      voiceWave.classList.remove('speaking');
+      return;
+    }
+
+    const q = encodeURIComponent(chunks[idx]);
+    const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=vi&q=${q}`;
+    const audio = new Audio(url);
+    activeAudio = audio;
+    isSpeakingNow = true;
+    voiceWave.classList.add('speaking');
+
+    audio.onended = () => {
+      if (sessionId === speechSessionId) {
+        playOnlineFallback(chunks, idx + 1, sessionId);
+      }
+    };
+    audio.onerror = () => {
+      isSpeakingNow = false;
+      voiceWave.classList.remove('speaking');
+      if (voiceStatusHint) {
+        voiceStatusHint.textContent = '⚠️ Trình duyệt đang chặn âm thanh tự động hoặc mất mạng.';
+      }
+    };
+    audio.play().catch(() => {
+      isSpeakingNow = false;
+      voiceWave.classList.remove('speaking');
+    });
+  }
+
+  function speakText(text) {
+    stopSpeech();
+    if (!isVoiceEnabled || isPaused) return;
+
+    const sessionId = speechSessionId;
+    const spokenText = toVietnamesePhonetic(text);
+    const chunks = splitIntoChunks(spokenText);
+    const forceFallback = voiceSelect.value === '__online_fallback__' || !('speechSynthesis' in window);
+
+    if (forceFallback) {
+      playOnlineFallback(chunks, 0, sessionId);
+      return;
+    }
+
+    speakDelayTimer = setTimeout(() => {
+      if (sessionId !== speechSessionId || !isVoiceEnabled || isPaused) return;
+
+      let started = false;
+      let chunkIndex = 0;
+
+      fallbackWatchdog = setTimeout(() => {
+        if (!started && sessionId === speechSessionId) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          playOnlineFallback(chunks, 0, sessionId);
+        }
+      }, 700);
+
+      function speakNextChunk() {
+        if (sessionId !== speechSessionId || !isVoiceEnabled || isPaused) return;
+        if (chunkIndex >= chunks.length) {
+          isSpeakingNow = false;
+          voiceWave.classList.remove('speaking');
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+        window._keepAliveUtter = utter;
+        utter.lang = 'vi-VN';
+        if (selectedVoice) utter.voice = selectedVoice;
+        utter.rate = 1.02;
+        utter.pitch = 0.96;
+        utter.volume = 1.0;
+
+        utter.onstart = () => {
+          started = true;
+          clearTimeout(fallbackWatchdog);
+          isSpeakingNow = true;
+          voiceWave.classList.add('speaking');
+        };
+
+        utter.onend = () => {
+          if (sessionId === speechSessionId) {
+            chunkIndex++;
+            speakNextChunk();
+          }
+        };
+
+        utter.onerror = () => {
+          clearTimeout(fallbackWatchdog);
+          if (!started && sessionId === speechSessionId) {
+            playOnlineFallback(chunks, 0, sessionId);
+          } else {
+            isSpeakingNow = false;
+            voiceWave.classList.remove('speaking');
+          }
+        };
+
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          clearTimeout(fallbackWatchdog);
+          playOnlineFallback(chunks, 0, sessionId);
+        }
+      }
+
+      speakNextChunk();
+    }, 50);
+  }
+
+  function clearSceneTimers() {
+    activeTimers.forEach((id) => clearTimeout(id));
+    activeTimers = [];
+  }
+
+  function renderCenter(topNode, midLabel, botNode, reverse = false, isAttack = false) {
+    centerFlow.innerHTML = `
+      <div class="node-box highlight">
+        <div class="node-title">${topNode.title}</div>
+        <div class="node-sub">${topNode.sub}</div>
+      </div>
+      <div class="arrow-track">
+        <div class="arrow-line ${isAttack ? 'attack' : ''}"></div>
+        <span class="packet-label" style="${isAttack ? 'background:#dc2626;' : ''}">➔ ${midLabel}</span>
+      </div>
+      <div class="node-box ${isAttack ? 'danger' : ''}">
+        <div class="node-title">${botNode.title}</div>
+        <div class="node-sub">${botNode.sub}</div>
+      </div>
+      ${reverse ? `
+      <div class="arrow-track">
+        <div class="arrow-line reverse"></div>
+        <span class="packet-label" style="background:#16a34a;">⬅ Phản hồi khung tin</span>
+      </div>` : ''}
+    `;
+  }
+
+  function renderKaliWindow(contentHtml) {
+    return `
+      <div class="kali-window">
+        <div class="kali-titlebar">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="kali-icon">&gt;_</span>
+            <span>duong@duong: ~/Downloads</span>
+          </div>
+          <span style="color:#94a3b8;">Kali Linux • 802.11 Lab</span>
+        </div>
+        <div class="kali-screen">
+          ${contentHtml}
+          <div class="kali-watermark">KALI</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const scenes = [
+    {
+      tag: '',
+      title: 'I. MỤC TIÊU BÀI THỰC HÀNH LAB 7',
+      narration: 'Chào mừng đến với Bài Lab 7: Kiểm thử bảo mật mạng không dây Wi-Fi và Bluetooth. Nội dung thực hành gồm phân tích lỗ hổng WPA2-PSK, bắt gói tin bắt tay 4 bước, bẻ khóa từ điển, dựng trạm giả mạo Evil Twin và đề xuất gia cố bảo mật.',
+      setup() {
+        leftTitle.textContent = 'THÔNG TIN BÁO CÁO THỰC HÀNH';
+        rightTitle.textContent = '3 TRỤ CỘT NỘI DUNG KIỂM THỬ';
+        leftBody.innerHTML = `
+          <div class="icon-card" style="background:#fefce8; border-color:#fde047;">
+            <span>🎯Thực hành kiểm thử bảo mật mạng không dây trên Kali Linux thông qua việc phân tích lỗ hổng WPA2-PSK, bắt gói tin 4-Way Handshake để bẻ khóa từ điển, dựng trạm giả mạo Evil Twin và đề xuất giải pháp gia cố hệ thống.</span>
+          </div>
+        `;
+        renderCenter(
+          { title: 'KALI LINUX VM', sub: 'Trạm kiểm thử khép kín' },
+          'Mô phỏng vô tuyến',
+          { title: 'MẠNG WPA2-PSK', sub: 'SSID: Lab_Target_AP' },
+          true
+        );
+        rightBody.innerHTML = `
+          <div class="icon-card"><span>1. Phân tích cơ chế xác thực WPA2-PSK & 4-Way Handshake</span><span class="status st-ok">Phần I & II</span></div>
+          <div class="icon-card"><span>2. Thu thập tệp .cap & Tấn công từ điển (Dictionary Attack)</span><span class="status st-warn">Phần III</span></div>
+          <div class="icon-card"><span>3. Dựng điểm phát giả mạo Rogue AP / Evil Twin Attack</span><span class="status st-risk">Phần IV</span></div>
+          <div class="icon-card"><span>4. Đề xuất 4 giải pháp gia cố hạ tầng Wi-Fi toàn diện</span><span class="status st-ok">Phần V</span></div>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: '1.2. KIẾN TRÚC 3 CARD WIFI ẢO (MAC80211_HWSIM)',
+      narration: 'Do máy ảo mặc định chỉ có card mạng dây eth0, ta nạp module nhân Linux mac80211_hwsim để tạo 3 giao diện Wi-Fi ảo độc lập: wlan0 làm điểm phát sóng, wlan1 làm máy khách hợp pháp và wlan2 chuyển sang chế độ giám sát.',
+      setup() {
+        leftTitle.textContent = 'TERMINAL — NẠP MODULE MAC80211_HWSIM';
+        rightTitle.textContent = 'PHÂN VAI 3 GIAO DIỆN MẠNG KHÔNG DÂY ẢO';
+        leftBody.innerHTML = renderKaliWindow(`
+          <div class="k-top">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo apt update && sudo apt install -y hostapd</span></div>
+          <div class="k-out">[OK] Đã cài đặt hostapd 2:2.11-7</div>
+          <div class="k-top" style="margin-top:6px;">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo modprobe mac80211_hwsim radios=3</span></div>
+          <div class="k-out" style="color:#4ade80;">[OK] Đã khởi tạo 3 radio ảo: phy0 (wlan0), phy1 (wlan1), phy2 (wlan2)</div>
+          <div class="k-top" style="margin-top:6px;">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo airmon-ng check kill</span><span class="kali-cursor"></span></div>
+          <div class="k-out">Killing these processes: PID 16681 wpa_supplicant</div>
+        `);
+        renderCenter(
+          { title: 'NHÂN LINUX KERNEL', sub: 'mac80211_hwsim radios=3' },
+          'Cấp phát 3 Radio ảo',
+          { title: 'WLAN0 / WLAN1 / WLAN2', sub: 'Hỗ trợ Monitor & Injection' },
+          true
+        );
+        rightBody.innerHTML = `
+          <table>
+            <thead><tr><th>Giao diện</th><th>Vai trò mô phỏng</th><th>Công cụ điều khiển</th></tr></thead>
+            <tbody>
+              <tr class="row-anim"><td><strong>wlan0</strong></td><td>Access Point mục tiêu (AP)</td><td><span class="status st-ok">hostapd</span></td></tr>
+              <tr class="row-anim"><td><strong>wlan1</strong></td><td>Thiết bị khách hợp pháp (Client)</td><td><span class="status st-ok">wpa_supplicant</span></td></tr>
+              <tr class="row-anim"><td><strong>wlan2 / wlan2mon</strong></td><td>Thiết bị kiểm thử viên (Monitor)</td><td><span class="status st-risk">airodump-ng / airbase-ng</span></td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: '1.3. TẠO TỆP TỪ ĐIỂN MẬT KHẨU (WORDLIST.TXT)',
+      narration: 'Tiếp theo, ta dùng lệnh printf tạo tệp từ điển wordlist.txt gồm 4 mật khẩu ứng viên, trong đó chứa mật khẩu đúng là LabWifi@2026 nằm xen giữa các mật khẩu sai để phục vụ quá trình kiểm thử.',
+      setup() {
+        leftTitle.textContent = 'TERMINAL — TẠO FILE TỪ ĐIỂN WORDLIST.TXT';
+        rightTitle.textContent = 'CẤU TRÚC TỆP WORDLIST.TXT';
+        leftBody.innerHTML = renderKaliWindow(`
+          <div class="k-top">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">printf "12345678\\nadmin123\\nLabWifi@2026\\npassword123\\n" &gt; wordlist.txt</span></div>
+          <div class="k-top" style="margin-top:8px;">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">cat wordlist.txt</span><span class="kali-cursor"></span></div>
+          <div class="k-out" style="margin-top:4px;">
+            12345678<br>
+            admin123<br>
+            <span class="k-hi">LabWifi@2026</span><br>
+            password123
+          </div>
+        `);
+        renderCenter(
+          { title: 'LỆNH PRINTF', sub: 'Ghi chuỗi vào wordlist.txt' },
+          'Xuất tệp từ điển',
+          { title: '4 MẬT KHẨU ỨNG VIÊN', sub: '1 mật khẩu đúng + 3 mẫu nhiễu' },
+          false
+        );
+        rightBody.innerHTML = `
+          <table>
+            <thead><tr><th>STT</th><th>Chuỗi mật khẩu</th><th>Phân loại kiểm thử</th></tr></thead>
+            <tbody>
+              <tr class="row-anim"><td>1</td><td><code>12345678</code></td><td><span class="status st-warn">Mật khẩu sai (Mẫu thử)</span></td></tr>
+              <tr class="row-anim"><td>2</td><td><code>admin123</code></td><td><span class="status st-warn">Mật khẩu sai (Mẫu thử)</span></td></tr>
+              <tr class="row-anim"><td>3</td><td><code>LabWifi@2026</code></td><td><span class="status st-ok">Mật khẩu gốc (Khớp ap.conf)</span></td></tr>
+              <tr class="row-anim"><td>4</td><td><code>password123</code></td><td><span class="status st-warn">Mật khẩu sai (Mẫu thử)</span></td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'II. DỰNG TRẠM PHÁT WIFI MỤC TIÊU (TERMINAL 1)',
+      narration: 'Mở Terminal 1 để tạo tệp cấu hình ap.conf và khởi chạy hostapd trên giao diện wlan0. Trạm phát sóng mang tên Lab_Target_AP, chạy kênh 6 với chuẩn mã hóa WPA2-PSK CCMP.',
+      setup() {
+        leftTitle.textContent = 'TERMINAL 1 — CẤU HÌNH & CHẠY HOSTAPD';
+        rightTitle.textContent = 'THÔNG SỐ ACCESS POINT MỤC TIÊU';
+        leftBody.innerHTML = renderKaliWindow(`
+          <div class="k-top">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">cat &lt;&lt; 'EOF' &gt; ap.conf</span></div>
+          <div class="k-out">
+            interface=wlan0 &nbsp;|&nbsp; driver=nl80211<br>
+            bssid=02:00:00:00:01:00 &nbsp;|&nbsp; ssid=Lab_Target_AP<br>
+            hw_mode=g &nbsp;|&nbsp; channel=6 &nbsp;|&nbsp; wpa=2<br>
+            wpa_passphrase=LabWifi@2026 &nbsp;|&nbsp; rsn_pairwise=CCMP<br>
+            EOF
+          </div>
+          <div class="k-top" style="margin-top:6px;">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo hostapd ap.conf</span><span class="kali-cursor"></span></div>
+          <div class="k-out" style="color:#4ade80;">wlan0: interface state UNINITIALIZED-&gt;ENABLED<br>wlan0: AP-ENABLED</div>
+        `);
+        renderCenter(
+          { title: 'WLAN0 (HOSTAPD)', sub: 'Phát sóng Beacon Frame' },
+          'Kênh 6 (2437 MHz)',
+          { title: 'SSID: LAB_TARGET_AP', sub: 'BSSID: 02:00:00:00:01:00' },
+          false
+        );
+        rightBody.innerHTML = `
+          <div class="icon-card"><span>Tên mạng (SSID):</span><strong>Lab_Target_AP</strong></div>
+          <div class="icon-card"><span>Địa chỉ vật lý (BSSID):</span><code>02:00:00:00:01:00</code></div>
+          <div class="icon-card"><span>Tần số hoạt động:</span><span>Băng tần 2.4GHz • Kênh 6</span></div>
+          <div class="icon-card"><span>Chuẩn bảo mật:</span><span class="status st-ok">WPA2-PSK (AES-CCMP)</span></div>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'BẬT MONITOR MODE & LẮNG NGHE GÓI TIN (TERMINAL 2)',
+      narration: 'Tại Terminal 2, ta chuyển card wlan2 sang chế độ giám sát wlan2mon bằng airmon-ng, sau đó chạy airodump-ng khóa chặt kênh 6 và địa chỉ BSSID mục tiêu để ghi toàn bộ gói tin vào tệp capture-01.cap.',
+      setup() {
+        leftTitle.textContent = 'TERMINAL 2 — AIRMON-NG & AIRODUMP-NG';
+        rightTitle.textContent = 'TRẠNG THÁI BẮT GÓI TIN VÔ TUYẾN';
+        leftBody.innerHTML = renderKaliWindow(`
+          <div class="k-top">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo airmon-ng start wlan2</span></div>
+          <div class="k-out">(mac80211 monitor mode vif enabled for [phy2]wlan2 on [phy2]wlan2mon)</div>
+          <div class="k-top" style="margin-top:6px;">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo airodump-ng -c 6 --bssid 02:00:00:00:01:00 -w capture wlan2mon</span><span class="kali-cursor"></span></div>
+          <div class="k-out" style="color:#facc15; margin-top:4px;">12:33:55 Created capture file "capture-01.cap".</div>
+          <div class="k-out" style="color:#4ade80;">CH 6 ][ WPA handshake: 02:00:00:00:01:00 ]</div>
+        `);
+        renderCenter(
+          { title: 'WLAN2MON', sub: 'Chế độ giám sát thụ động' },
+          'Sniffing kênh 6',
+          { title: 'CAPTURE-01.CAP', sub: 'Lưu trữ khung EAPOL' },
+          true
+        );
+        rightBody.innerHTML = `
+          <table>
+            <thead><tr><th>Tham số lệnh</th><th>Ý nghĩa kỹ thuật</th></tr></thead>
+            <tbody>
+              <tr class="row-anim"><td><code>-c 6</code></td><td>Khóa bộ thu vào đúng kênh 6 của Access Point</td></tr>
+              <tr class="row-anim"><td><code>--bssid</code></td><td>Lọc chính xác địa chỉ MAC <code>02:00:00:00:01:00</code></td></tr>
+              <tr class="row-anim"><td><code>-w capture</code></td><td>Ghi dữ liệu bắt được ra tệp <code>capture-01.cap</code></td></tr>
+              <tr class="row-anim"><td>Kết quả bắt tay</td><td><span class="status st-ok">[ WPA handshake ]</span></td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'KÍCH HOẠT CLIENT & PHÂN TÍCH WIRESHARK (TERMINAL 3)',
+      narration: 'Ở Terminal 3, ta dùng wpa_supplicant trên card wlan1 kết nối vào Lab_Target_AP để kích hoạt quá trình trao đổi khóa. Mở tệp capture-01.cap trên Wireshark với bộ lọc eapol, ta thu được trọn vẹn 4 bản tin bắt tay từ Message 1 đến Message 4.',
+      setup() {
+        leftTitle.textContent = 'TERMINAL 3 — WPA_SUPPLICANT KẾT NỐI CLIENT';
+        rightTitle.textContent = 'WIRESHARK — BỘ LỌC GIAO THỨC EAPOL';
+        leftBody.innerHTML = renderKaliWindow(`
+          <div class="k-top">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo wpa_supplicant -D nl80211 -i wlan1 -c client.conf</span></div>
+          <div class="k-out">
+            Successfully initialized wpa_supplicant<br>
+            wlan1: Trying to authenticate with 02:00:00:00:01:00 (SSID='Lab_Target_AP')<br>
+            wlan1: Associated with 02:00:00:00:01:00<br>
+            <span style="color:#4ade80;">wlan1: WPA: Key negotiation completed [PTK=CCMP GTK=CCMP]</span><br>
+            <span class="k-hi">wlan1: CTRL-EVENT-CONNECTED - Connection completed</span>
+          </div>
+        `);
+        renderCenter(
+          { title: 'WLAN1 (CLIENT)', sub: 'Xác thực vào AP' },
+          '4-Way Handshake',
+          { title: 'WIRESHARK', sub: '4 gói tin EAPOL Key' },
+          true
+        );
+        rightBody.innerHTML = `
+          <div class="wireshark-box">
+            <div class="ws-filter"><span>Filter: eapol</span><span>capture-01.cap</span></div>
+            <div class="ws-row" style="font-weight:700;background:#e2e8f0;"><span>No.</span><span>Source</span><span>Destination</span><span>Proto</span><span>Info</span></div>
+            <div class="ws-row"><span>8</span><span>02:00..01:00</span><span>02:00..02:00</span><span>EAPOL</span><span>Key (Message 1 of 4)</span></div>
+            <div class="ws-row"><span>9</span><span>02:00..02:00</span><span>02:00..01:00</span><span>EAPOL</span><span>Key (Message 2 of 4)</span></div>
+            <div class="ws-row"><span>10</span><span>02:00..01:00</span><span>02:00..02:00</span><span>EAPOL</span><span>Key (Message 3 of 4)</span></div>
+            <div class="ws-row"><span>11</span><span>02:00..02:00</span><span>02:00..01:00</span><span>EAPOL</span><span>Key (Message 4 of 4)</span></div>
+          </div>
+          <div style="font-size:12px; color:#1e40af; margin-top:4px;">✔ Đủ 4 thông điệp EAPOL chứa ANonce, SNonce và mã kiểm tra MIC.</div>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'III. NGUYÊN LÝ MẬT MÃ HỌC DICTIONARY ATTACK',
+      narration: 'Công cụ aircrack-ng thực hiện bẻ khóa hoàn toàn ngoại tuyến theo 4 bước mật mã: nạp mật khẩu từ wordlist, tính khóa PMK qua 4.096 vòng lặp PBKDF2-HMAC-SHA1, dẫn xuất khóa phiên PTK và đối chiếu mã toàn vẹn MIC.',
+      setup() {
+        leftTitle.textContent = 'QUY TRÌNH DẪN XUẤT KHÓA WPA2-PSK (OFFLINE)';
+        rightTitle.textContent = 'CƠ CHẾ ĐỐI CHIẾU MÃ TOÀN VẸN MIC';
+        leftBody.innerHTML = `
+          <div class="icon-card"><span>Bước 1: Nạp Passphrase từ <code>wordlist.txt</code> + <code>SSID</code></span><span class="status st-ok">Input</span></div>
+          <div class="icon-card"><span>Bước 2: Hàm <code>PBKDF2-HMAC-SHA1</code> (4.096 vòng) ➔ <strong>PMK (256-bit)</strong></span><span class="status st-warn">Nặng CPU</span></div>
+          <div class="icon-card"><span>Bước 3: Hàm <code>PRF-512</code>(PMK, MACs, ANonce, SNonce) ➔ <strong>PTK</strong></span><span class="status st-ok">Dẫn xuất</span></div>
+          <div class="icon-card"><span>Bước 4: Dùng 16 byte đầu PTK (KCK) tính <strong>MIC giả định</strong></span><span class="status st-risk">So khớp</span></div>
+        `;
+        renderCenter(
+          { title: 'PMK ➔ PTK ➔ KCK', sub: 'Tính toán trên CPU cục bộ' },
+          'So sánh giá trị băm',
+          { title: 'MIC TRONG GÓI EAPOL #2', sub: 'Khớp 100% = Tìm ra khóa' },
+          true
+        );
+        rightBody.innerHTML = `
+          <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px; padding:14px; font-size:13px; line-height:1.65;">
+            <strong style="color:#0f294a;">Vì sao tấn công thực hiện được ngoại tuyến?</strong>
+            <ul style="padding-left:18px; margin-top:8px;">
+              <li>Bốn bản tin 4-Way Handshake truyền công khai qua sóng vô tuyến chứa sẵn <code>ANonce</code>, <code>SNonce</code>, địa chỉ MAC hai bên và <code>MIC</code> thật.</li>
+              <li>Kẻ tấn công không cần gửi thêm gói tin nào tới Router mục tiêu nên không bị phát hiện bởi tường lửa.</li>
+            </ul>
+          </div>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'THỰC THI BẺ KHÓA MẬT KHẨU WIFI BẰNG AIRCRACK-NG',
+      narration: 'Chạy lệnh aircrack-ng trỏ tới tệp từ điển wordlist.txt và tệp gói tin capture-01.cap. Chỉ sau tích tắc kiểm tra, công cụ hiển thị thông báo KEY FOUND và khôi phục chính xác mật khẩu LabWifi@2026.',
+      setup() {
+        leftTitle.textContent = 'TERMINAL — AIRCRACK-NG CRACKING';
+        rightTitle.textContent = 'KẾT QUẢ KHÔI PHỤC KHÓA BẢO MẬT';
+        leftBody.innerHTML = renderKaliWindow(`
+          <div class="k-top">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">aircrack-ng -w wordlist.txt -b 02:00:00:00:01:00 capture-01.cap</span></div>
+          <div class="k-out" style="margin-top:6px;">
+            Aircrack-ng 1.7<br>
+            [00:00:00] 2/4 keys tested (55.98 k/s)<br><br>
+            <span class="k-hi" style="font-size:14px;">KEY FOUND! [ LabWifi@2026 ]</span><br><br>
+            Master Key : 8A 6E D1 3B AE E8 F1 C4 48 25 32 27 55 B0 17 1D...<br>
+            EAPOL HMAC : 86 38 B7 B0 AE 77 FF 8B 57 4D ED 0F BE FA 1C 8B
+          </div>
+        `);
+        renderCenter(
+          { title: 'AIRCRACK-NG 1.7', sub: 'Tốc độ 55.98 keys/s' },
+          'KEY FOUND!',
+          { title: 'LABWIFI@2026', sub: 'Trùng khớp hoàn toàn' },
+          false
+        );
+        rightBody.innerHTML = `
+          <div style="background:#dcfce7; border:2px solid #16a34a; border-radius:8px; padding:14px; text-align:center;">
+            <div style="font-size:12px; color:#166534; font-weight:700;">MẬT KHẨU WIFI ĐÃ BỊ GIẢI MÃ</div>
+            <div style="font-size:22px; font-weight:900; color:#14532d; margin:6px 0; font-family:Consolas,monospace;">LabWifi@2026</div>
+            <div style="font-size:12px; color:#15803d;">Khớp 100% với cấu hình wpa_passphrase trong ap.conf</div>
+          </div>
+          <div class="icon-card"><span>Master Key (PMK):</span><code>8A 6E D1 3B AE E8...</code></div>
+          <div class="icon-card"><span>EAPOL HMAC (MIC):</span><code>86 38 B7 B0 AE 77...</code></div>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'IV. TẤN CÔNG GIẢ MẠO ROGUE AP (EVIL TWIN)',
+      narration: 'Sang phần bốn, ta sử dụng công cụ airbase-ng để dựng trạm phát sóng giả mạo trùng tên Lab_Target_AP trên kênh 6. Kỹ thuật Evil Twin thường kết hợp ép ngắt kết nối Deauth Flood để dụ thiết bị nạn nhân tự động nối vào trạm giả.',
+      setup() {
+        leftTitle.textContent = 'TERMINAL 2 — KHỞI TẠO ROGUE AP (AIRBASE-NG)';
+        rightTitle.textContent = 'SO SÁNH TRẠM PHÁT THẬT VÀ TRẠM GIẢ MẠO';
+        leftBody.innerHTML = renderKaliWindow(`
+          <div class="k-top">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo airbase-ng -e "Lab_Target_AP" -c 6 wlan2</span></div>
+          <div class="k-out">
+            13:39:06 Created tap interface at0<br>
+            13:39:06 <span class="k-err">Access Point with BSSID 02:00:00:00:02:00 started.</span>
+          </div>
+          <div class="k-top" style="margin-top:6px;">┌──(<span class="k-user">duong㉿duong</span>)-[<span class="k-path">~/Downloads</span>]</div>
+          <div><span class="k-bot">└─$</span> <span class="k-cmd">sudo airodump-ng -c 6 wlan2</span></div>
+          <div class="k-out">
+            02:00:00:00:01:00 &nbsp;CH 6 &nbsp;WPA2 CCMP &nbsp;Lab_Target_AP<br>
+            <span class="k-err">02:00:00:00:02:00 &nbsp;CH 6 &nbsp;OPN &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Lab_Target_AP</span>
+          </div>
+        `);
+        renderCenter(
+          { title: 'AIRBASE-NG (AT0)', sub: 'Evil Twin • BSSID 02:00..02:00' },
+          'Trùng SSID & Channel 6',
+          { title: 'THIẾT BỊ NẠN NHÂN', sub: 'Nguy cơ kết nối nhầm mạng OPN' },
+          true,
+          true
+        );
+        rightBody.innerHTML = `
+          <table>
+            <thead><tr><th>Tiêu chí</th><th>Trạm hợp pháp</th><th>Rogue AP (Evil Twin)</th></tr></thead>
+            <tbody>
+              <tr class="row-anim"><td><strong>ESSID</strong></td><td>Lab_Target_AP</td><td><span class="status st-risk">Lab_Target_AP (Trùng)</span></td></tr>
+              <tr class="row-anim"><td><strong>BSSID</strong></td><td><code>02:00:00:00:01:00</code></td><td><code>02:00:00:00:02:00</code></td></tr>
+              <tr class="row-anim"><td><strong>Mã hóa</strong></td><td><span class="status st-ok">WPA2 (CCMP)</span></td><td><span class="status st-risk">OPN (Mạng mở)</span></td></tr>
+              <tr class="row-anim"><td><strong>Giao diện</strong></td><td><code>wlan0</code></td><td><code>at0</code> (TAP nghe lén)</td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'V. GIA CỐ BẢO MẬT (PHẦN 1): WPA3 & XÁC THỰC 802.1X',
+      narration: 'Để khắc phục triệt để các lỗ hổng trên, giải pháp đầu tiên là nâng cấp lên chuẩn WPA3 với giao thức trao đổi khóa SAE chống dò mật khẩu ngoại tuyến, bật PMF chống tấn công Deauth, và triển khai xác thực tập trung 802.1X RADIUS cho doanh nghiệp.',
+      setup() {
+        leftTitle.textContent = 'GIẢI PHÁP 1 & 2 — MÃ HÓA VÀ XÁC THỰC';
+        rightTitle.textContent = 'HIỆU QUẢ BẢO VỆ HẠ TẦNG KHÔNG DÂY';
+        leftBody.innerHTML = `
+          <div style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:8px; padding:12px;">
+            <strong style="color:#1e3a8a;">1. Nâng cấp WPA3 & Bật PMF (IEEE 802.11w)</strong>
+            <p style="font-size:12.5px; margin-top:5px; line-height:1.55;">
+              Thay thế 4-Way Handshake bằng giao thức <strong>SAE (Dragonfly)</strong> đảm bảo tính bí mật chuyển tiếp (Forward Secrecy). Bắt buộc ký xác thực khung quản lý (PMF) để vô hiệu hóa gói tin Deauth giả.
+            </p>
+          </div>
+          <div style="background:#f0fdf4; border:1.5px solid #16a34a; border-radius:8px; padding:12px;">
+            <strong style="color:#14532d;">2. Triển khai WPA2/WPA3-Enterprise (802.1X)</strong>
+            <p style="font-size:12.5px; margin-top:5px; line-height:1.55;">
+              Kết hợp máy chủ <strong>RADIUS</strong> (FreeRADIUS / Windows NPS) dùng giao thức <code>EAP-TLS</code>. Mỗi người dùng sở hữu chứng chỉ và khóa phiên riêng biệt, loại bỏ rủi ro lộ mật khẩu dùng chung.
+            </p>
+          </div>
+        `;
+        renderCenter(
+          { title: 'WPA3-SAE + PMF', sub: 'Chống Offline Crack & Deauth' },
+          'Xác thực tập trung',
+          { title: '802.1X RADIUS', sub: 'Khóa phiên động từng User' },
+          true
+        );
+        rightBody.innerHTML = `
+          <table>
+            <thead><tr><th>Cơ chế bảo vệ</th><th>Lỗ hổng được khắc phục</th></tr></thead>
+            <tbody>
+              <tr class="row-anim"><td><strong>SAE Handshake</strong></td><td>Chặn đứng tấn công từ điển ngoại tuyến từ tệp <code>.cap</code></td></tr>
+              <tr class="row-anim"><td><strong>PMF (802.11w)</strong></td><td>Loại bỏ nguy cơ bị ép ngắt kết nối (Deauth Flood)</td></tr>
+              <tr class="row-anim"><td><strong>EAP-TLS / RADIUS</strong></td><td>Ngăn nhân sự nội bộ giải mã lưu lượng Wi-Fi của nhau</td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'V. GIA CỐ BẢO MẬT (PHẦN 2): TẮT WPS & WIDS/WIPS',
+      narration: 'Tiếp theo, quản trị viên cần tắt triệt để tính năng WPS để tránh lỗi chia đôi mã PIN 8 số chỉ còn 11.000 tổ hợp vét cạn, đồng thời kích hoạt hệ thống giám sát WIDS/WIPS phát hiện Rogue AP và phân tách mạng khách bằng VLAN.',
+      setup() {
+        leftTitle.textContent = 'GIẢI PHÁP 3 & 4 — PHÒNG THỦ CHỦ ĐỘNG';
+        rightTitle.textContent = 'BẢNG ĐỐI CHIẾU TOÀN DIỆN 4 GIẢI PHÁP';
+        leftBody.innerHTML = `
+          <div style="background:#fefce8; border:1.5px solid #eab308; border-radius:8px; padding:12px;">
+            <strong style="color:#854d0e;">3. Tắt triệt để tính năng WPS (Wi-Fi Protected Setup)</strong>
+            <p style="font-size:12.5px; margin-top:5px; line-height:1.55;">
+              Lỗi kiểm tra tách đôi mã PIN 8 chữ số làm giảm không gian vét cạn từ 100 triệu xuống chỉ còn <strong>11.000 tổ hợp</strong>, khiến công cụ Reaver/Bully dễ dàng lấy mật khẩu bất kể độ phức tạp.
+            </p>
+          </div>
+          <div style="background:#fef2f2; border:1.5px solid #dc2626; border-radius:8px; padding:12px;">
+            <strong style="color:#991b1b;">4. Giám sát WIDS/WIPS & Cô lập VLAN</strong>
+            <p style="font-size:12.5px; margin-top:5px; line-height:1.55;">
+              Tự động phát hiện BSSID lạ phát trùng SSID nội bộ (Evil Twin) để cô lập kịp thời, kết hợp chia <strong>VLAN</strong> tách biệt mạng khách (Guest) khỏi máy chủ nội bộ.
+            </p>
+          </div>
+        `;
+        renderCenter(
+          { title: 'DISABLE WPS', sub: 'Đóng lỗ hổng PIN 11.000 tổ hợp' },
+          'Giám sát phổ tần 24/7',
+          { title: 'WIDS/WIPS + VLAN', sub: 'Chặn đứng Evil Twin' },
+          true
+        );
+        rightBody.innerHTML = `
+          <table>
+            <thead><tr><th>Phương án gia cố</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr class="row-anim"><td>1. Nâng cấp chuẩn WPA3 & Bật PMF (802.11w)</td><td><span class="status st-ok">Bắt buộc</span></td></tr>
+              <tr class="row-anim"><td>2. Triển khai WPA2/WPA3-Enterprise (802.1X)</td><td><span class="status st-ok">Doanh nghiệp</span></td></tr>
+              <tr class="row-anim"><td>3. Vô hiệu hóa hoàn toàn tính năng WPS</td><td><span class="status st-risk">Khắc phục ngay</span></td></tr>
+              <tr class="row-anim"><td>4. Hệ thống WIDS/WIPS & Phân đoạn VLAN</td><td><span class="status st-ok">Giám sát liên tục</span></td></tr>
+            </tbody>
+          </table>
+        `;
+      }
+    },
+    {
+      tag: '',
+      title: 'VI. KẾT LUẬN BÀI THỰC HÀNH LAB 7',
+      narration: 'Tóm lại, qua bài Lab 7 trên Kali Linux, chúng ta đã kiểm chứng trực quan rủi ro của chuẩn WPA2-PSK trước tấn công từ điển và trạm phát giả mạo Evil Twin. Việc triển khai đồng bộ WPA3, 802.1X, tắt WPS và giám sát WIDS/WIPS là yếu tố then chốt để bảo vệ an toàn mạng không dây.',
+      setup() {
+        leftTitle.textContent = 'TỔNG KẾT QUY TRÌNH KIỂM THỬ LAB 7';
+        rightTitle.textContent = 'KẾT LUẬN & KHUYẾN NGHỊ AN NINH MẠNG';
+        leftBody.innerHTML = `
+          <div class="icon-card"><span>✔ Bước 1: Giả lập 3 card Wi-Fi ảo bằng <code>mac80211_hwsim</code></span><span class="status st-ok">Hoàn tất</span></div>
+          <div class="icon-card"><span>✔ Bước 2: Bắt 4-Way Handshake & kiểm tra EAPOL trên Wireshark</span><span class="status st-ok">Hoàn tất</span></div>
+          <div class="icon-card"><span>✔ Bước 3: Bẻ khóa từ điển tìm ra mật khẩu <code>LabWifi@2026</code></span><span class="status st-ok">Hoàn tất</span></div>
+          <div class="icon-card"><span>✔ Bước 4: Dựng Rogue AP / Evil Twin bằng <code>airbase-ng</code></span><span class="status st-ok">Hoàn tất</span></div>
+          <div class="icon-card"><span>✔ Bước 5: Đề xuất 4 giải pháp gia cố hạ tầng Wi-Fi</span><span class="status st-ok">Hoàn tất</span></div>
+        `;
+        renderCenter(
+          { title: 'KIỂM THỬ XÂM NHẬP', sub: 'Nhận diện điểm yếu WPA2' },
+          'Chuyển hóa thành phòng thủ',
+          { title: 'HẠ TẦNG AN TOÀN', sub: 'WPA3 • 802.1X • WIDS/WIPS' },
+          true
+        );
+        rightBody.innerHTML = `
+          <div style="font-size:13px; line-height:1.65; color:#1e293b;">
+            <strong>Tổng kết thực nghiệm</strong>
+            <ul style="padding-left:18px; margin-top:6px;">
+              <li>Chuẩn <strong>WPA2-PSK</strong> dễ bị bẻ khóa ngoại tuyến nếu dùng mật khẩu yếu hoặc bật WPS.</li>
+              <li>Thiếu bảo vệ khung quản lý tạo điều kiện cho tấn công <strong>Deauth</strong> và <strong>Evil Twin</strong>.</li>
+              <li>Áp dụng đồng bộ 4 lớp bảo vệ giúp ngăn chặn toàn diện các nguy cơ tấn công vô tuyến.</li>
+            </ul>
+          </div>
+          <div class="summary-banner">
+            “Hiểu rõ cơ chế tấn công không dây – Chủ động gia cố và bảo vệ hệ thống mạng.”
+          </div>
+        `;
+      }
+    }
+  ];
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function renderFrame() {
+    timerDisplay.textContent = `${formatTime(elapsed)} / 02:00`;
+    progressBar.style.width = `${(elapsed / 120) * 100}%`;
+
+    const idx = Math.min(Math.floor(elapsed / 10), scenes.length - 1);
+    if (idx !== currentSceneIdx) {
+      clearSceneTimers();
+      currentSceneIdx = idx;
+      const sc = scenes[idx];
+      // Không còn gán sceneTag nữa – nhãn "CẢNH X / 12 (...)" đã được ẩn hoàn toàn
+      sceneHeading.textContent = sc.title;
+      narrationText.textContent = sc.narration;
+      sc.setup();
+      speakText(sc.narration);
+    }
+  }
+
+  function tick() {
+    if (isPaused) return;
+    if (elapsed > 120) {
+      clearInterval(intervalId);
+      pauseBtn.textContent = '↻ Chạy lại';
+      pauseBtn.dataset.finished = 'true';
+      return;
+    }
+    renderFrame();
+    const sceneEndBoundary = (currentSceneIdx + 1) * 10 - 1;
+    if (elapsed === sceneEndBoundary && isSpeakingNow && isVoiceEnabled) {
+      return;
+    }
+    elapsed++;
+  }
+
+  function startSimulation() {
+    clearSceneTimers();
+    clearInterval(intervalId);
+    isPaused = false;
+    document.body.classList.remove('is-paused');
+    pauseBtn.textContent = '⏸ Tạm dừng';
+    pauseBtn.classList.remove('paused');
+    pauseBtn.dataset.finished = 'false';
+    elapsed = 0;
+    currentSceneIdx = -1;
+    tick();
+    intervalId = setInterval(tick, 1000);
+  }
+
+  function togglePause() {
+    if (pauseBtn.dataset.finished === 'true') {
+      startSimulation();
+      return;
+    }
+    isPaused = !isPaused;
+    if (isPaused) {
+      document.body.classList.add('is-paused');
+      pauseBtn.textContent = '▶ Tiếp tục';
+      pauseBtn.classList.add('paused');
+      stopSpeech();
+    } else {
+      document.body.classList.remove('is-paused');
+      pauseBtn.textContent = '⏸ Tạm dừng';
+      pauseBtn.classList.remove('paused');
+      if (currentSceneIdx >= 0 && isVoiceEnabled) {
+        speakText(scenes[currentSceneIdx].narration);
+      }
+    }
+  }
+
+  voiceToggleBtn.addEventListener('click', () => {
+    isVoiceEnabled = !isVoiceEnabled;
+    if (isVoiceEnabled) {
+      voiceToggleBtn.textContent = '🔊 Đang bật giọng đọc';
+      voiceToggleBtn.classList.remove('muted');
+      if (currentSceneIdx >= 0 && !isPaused) {
+        speakText(scenes[currentSceneIdx].narration);
+      }
+    } else {
+      voiceToggleBtn.textContent = '🔇 Đã tắt giọng đọc';
+      voiceToggleBtn.classList.add('muted');
+      stopSpeech();
+    }
+  });
+
+  document.getElementById('progressWrap').addEventListener('click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    elapsed = Math.floor(ratio * 119);
+    currentSceneIdx = -1;
+    renderFrame();
+  });
+
+  document.getElementById('testVoiceBtn').addEventListener('click', () => {
+    speakText('Xin chào, đây là giọng đọc tiếng Việt thuyết minh cho Bài Lab 7: Kiểm thử bảo mật mạng không dây.');
+  });
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    document.getElementById('startOverlay').style.display = 'none';
+    startSimulation();
+  });
+
+  pauseBtn.addEventListener('click', togglePause);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && document.getElementById('startOverlay').style.display === 'none') {
+      e.preventDefault();
+      togglePause();
+    }
+  });
+</script>
+</body>
+</html>
